@@ -102,7 +102,7 @@ export function commandResponse(text, state, rng=Math.random) {
 
 🎲 DADI RAPIDI
 /d4 /d6 /d8 /d10 /d12 /d20
-Puoi aggiungere il nome dell'abilità, per esempio /d6 atletica o /d8 percezione visiva.\nOgni comando tira il dado indicato (Dado Tiro) e un d6 (Dado Fortuna). Entrambi sono esplosivi: se esce il valore massimo, il dado viene rilanciato e i risultati si sommano.
+Bonus e malus: /d4-4, /d6+2, /d8-2 atletica. Il modificatore si applica a entrambi i dadi dopo le esplosioni.\nPuoi aggiungere il nome dell'abilità, per esempio /d6 atletica o /d8 percezione visiva.\nOgni comando tira il dado indicato (Dado Tiro) e un d6 (Dado Fortuna). Entrambi sono esplosivi: se esce il valore massimo, il dado viene rilanciato e i risultati si sommano.
 
 ⚔️ DANNI SAVAGE WORLDS
 /danno 1d4-1+1d6
@@ -130,9 +130,10 @@ Crea un unico messaggio con nomi e carte inizialmente nascosti. Premi «Scopri c
 54 carte (52 carte normali + 2 Jolly). Le carte estratte non tornano nel mazzo finché non viene azzerato. Il mazzo si azzera automaticamente quando esce un Jolly o quando non ci sono abbastanza carte per una nuova iniziativa. Ogni chat ha un mazzo indipendente e persistente.
 
 ℹ️ /aiuto e /help mostrano questa guida. In chat privata /start serve anche per registrarsi alla pesca privata.`,state};
-  if(/^\/d(4|6|8|10|12|20)$/.test(command)) {
-    const faces=command.slice(2); const expr=`1d${faces}! 1d6!`;
-    return {text:formatRoll(rollExpression(expr,rng),`Macro: d${faces}${args.length?' — '+args.join(' '):''}\n${expr}`),state};
+  const macro=/^\/d(4|6|8|10|12|20)([+-]\d+)?$/.exec(command);
+  if(macro) {
+    const faces=macro[1], mod=macro[2]||''; const expr=`1d${faces}!${mod} 1d6!${mod}`;
+    return {text:formatRoll(rollExpression(expr,rng),`Macro: d${faces}${mod}${args.length?' — '+args.join(' '):''}\n${expr}`),state};
   }
   if(command==='/danno'||command==='/danni') return {text:rollDamage(args.join(' '),rng),state};
   if(command==='/dadi'||command==='/dado') {
